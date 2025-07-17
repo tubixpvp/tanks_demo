@@ -92,7 +92,7 @@ public static class GeneralDataDecoder
         return instance;
     }
 
-    private static Enum DecodeEnum(Type type, ByteArray bytes, NullMap nullMap)
+    private static object DecodeEnum(Type type, ByteArray bytes, NullMap nullMap)
     {
         Type baseType = Enum.GetUnderlyingType(type);
 
@@ -100,7 +100,8 @@ public static class GeneralDataDecoder
         object value = CodecsRegistry.GetCodec(baseType)!.Decode(bytes, nullMap);
 
         //convert to enum item
-        return (Enum)Convert.ChangeType(value, type);
+        //return (Enum)Convert.ChangeType(value, type);
+        return Enum.ToObject(type, value);
     }
 
     private static Array DecodeArray(Type type, ByteArray bytes, NullMap nullMap, bool optionalElements)

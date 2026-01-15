@@ -25,6 +25,8 @@ public class ModelCommunicationServiceImpl : IModelCommunicationService
 
     
     private readonly ConcurrentDictionary<Type, object> _proxies = new();
+
+    private readonly object _lock = new();
     
     public void GetSender<CI>(
         GameObject gameObject, 
@@ -43,10 +45,10 @@ public class ModelCommunicationServiceImpl : IModelCommunicationService
         
         SendProxy proxy = (proxyT as SendProxy)!;
 
-        lock (proxy)
+        lock (_lock)
         {
             proxy.Init(gameObject, model, sessions);
-            
+
             callback(proxyT);
         }
     }

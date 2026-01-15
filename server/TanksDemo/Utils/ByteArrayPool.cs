@@ -4,12 +4,14 @@ public static class ByteArrayPool
 {
     private static readonly Queue<ByteArray> BigEndianPool = new();
     private static readonly Queue<ByteArray> LittleEndianPool = new();
+
+    private static readonly object Lock = new();
     
     public static ByteArray Get(ByteEndian endian = ByteEndian.BigEndian)
     {
         Queue<ByteArray> pool = GetPool(endian);
         
-        lock (pool)
+        lock (Lock)
         {
             if (pool.TryDequeue(out ByteArray? array))
             {
@@ -26,7 +28,7 @@ public static class ByteArrayPool
         
         Queue<ByteArray> pool = GetPool(ByteEndian.BigEndian);
 
-        lock (pool)
+        lock (Lock)
         {
             pool.Enqueue(array);
         }

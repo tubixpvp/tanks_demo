@@ -94,17 +94,12 @@ public class SpaceChannelHandler : IChannelPacketHandler, IOSGiInitListener
             throw new Exception("Not waiting for any space connections");
         }
 
-        List<NetworkSession>? spaceSessions;
         lock (_spaceSessionsById)
         {
-            if (!_spaceSessionsById.TryGetValue(sessionId, out spaceSessions))
+            if (!_spaceSessionsById.TryGetValue(sessionId, out List<NetworkSession>? spaceSessions))
             {
                 _spaceSessionsById.Add(sessionId, spaceSessions = new List<NetworkSession>());
             }
-        }
-
-        lock (spaceSessions)
-        {
             spaceSessions.Add(spaceSession);
         }
 
@@ -150,10 +145,7 @@ public class SpaceChannelHandler : IChannelPacketHandler, IOSGiInitListener
         {
             if (_spaceSessionsById.TryGetValue(sessionId, out var spaceSessions))
             {
-                lock (spaceSessions)
-                {
-                    spaceSessions.Remove(spaceSession);
-                }
+                spaceSessions.Remove(spaceSession);
             }
         }
         

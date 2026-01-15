@@ -26,14 +26,14 @@ public class SWFLibrariesDataService
         return libsData;
     }
 
-    public async Task WriteLibsData(string clientRootDir, List<SWFLibraryData> libsData)
+    public async Task WriteLibsData(string clientRootDir, SWFLibraryData[] libsData)
     {
         string libsDataPath = Path.Combine(clientRootDir, LibrariesConfig);
         
         await File.WriteAllTextAsync(libsDataPath, JsonConvert.SerializeObject(
             new LibsConfigJson()
             {
-                Libs = libsData.ToArray()
+                Libs = libsData
             }, Formatting.Indented));
     }
     

@@ -1,4 +1,5 @@
-﻿using System.IO.Compression;
+﻿using System.Collections.Concurrent;
+using System.IO.Compression;
 using System.Text;
 using Logging;
 using Newtonsoft.Json;
@@ -44,7 +45,8 @@ internal class LibrariesBuilder
 
     public async Task Build()
     {
-        List<SWFLibraryData> libsData = await LibsDataService.GetLibsData(_clientRootDir);
+        List<SWFLibraryData> libsDataSync = await LibsDataService.GetLibsData(_clientRootDir);
+        ConcurrentBag<SWFLibraryData> libsDataAsync = new ConcurrentBag<SWFLibraryData>(libsDataSync);
         
         JObject config = JObject.Parse(await File.ReadAllTextAsync(_tasksConfigPath));
         
@@ -68,12 +70,12 @@ internal class LibrariesBuilder
         //    libName => BuildLibrary(libName, libIndex++, libsData)));
         foreach (string taskName in tasks)
         {
-            await BuildLibrary(taskName, libIndex++, libsData);
+            await BuildLibrary(taskName, libIndex++, libsDataAsync);
         }
         //await Task.WhenAll(tasks.Select(
         //    taskName => BuildLibrary(taskName, libIndex++, libsData)));
 
-        await LibsDataService.WriteLibsData(_clientRootDir, libsData);
+        await LibsDataService.WriteLibsData(_clientRootDir, libsDataAsync.ToArray());
 
         await WriteLoader();
     }
@@ -90,7 +92,7 @@ internal class LibrariesBuilder
         await _resourceBuilder.WriteFile(fileName, data);
     }
 
-    private async Task BuildLibrary(string taskName, int libIndex, List<SWFLibraryData> libsData)
+    private async Task BuildLibrary(string taskName, int libIndex, ConcurrentBag<SWFLibraryData> libsData)
     {
         TaskConfigJson taskConfig = _tasks.First(task => task.Label == taskName);
         
@@ -131,10 +133,8 @@ internal class LibrariesBuilder
                 LibraryFileHash = libHash
             };
             _logger.Log(LogLevel.Debug, $"Library config for {libName} not exists, created new: {JsonConvert.SerializeObject(libData)}");
-            lock (libsData)
-            {
-                libsData.Add(libData);
-            }
+            
+            libsData.Add(libData);
         }
         else if(libData.LibraryFileHash != libHash)
         {

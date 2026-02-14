@@ -45,8 +45,7 @@ internal class LibrariesBuilder
 
     public async Task Build()
     {
-        List<SWFLibraryData> libsDataSync = await LibsDataService.GetLibsData(_clientRootDir);
-        ConcurrentBag<SWFLibraryData> libsDataAsync = new ConcurrentBag<SWFLibraryData>(libsDataSync);
+        List<SWFLibraryData> libsData = await LibsDataService.GetLibsData(_clientRootDir);
         
         JObject config = JObject.Parse(await File.ReadAllTextAsync(_tasksConfigPath));
         
@@ -70,12 +69,12 @@ internal class LibrariesBuilder
         //    libName => BuildLibrary(libName, libIndex++, libsData)));
         foreach (string taskName in tasks)
         {
-            await BuildLibrary(taskName, libIndex++, libsDataAsync);
+            await BuildLibrary(taskName, libIndex++, libsData);
         }
         //await Task.WhenAll(tasks.Select(
         //    taskName => BuildLibrary(taskName, libIndex++, libsData)));
 
-        await LibsDataService.WriteLibsData(_clientRootDir, libsDataAsync.ToArray());
+        await LibsDataService.WriteLibsData(_clientRootDir, libsData.ToArray());
 
         await WriteLoader();
     }
@@ -92,7 +91,7 @@ internal class LibrariesBuilder
         await _resourceBuilder.WriteFile(fileName, data);
     }
 
-    private async Task BuildLibrary(string taskName, int libIndex, ConcurrentBag<SWFLibraryData> libsData)
+    private async Task BuildLibrary(string taskName, int libIndex, List<SWFLibraryData> libsData)
     {
         TaskConfigJson taskConfig = _tasks.First(task => task.Label == taskName);
         

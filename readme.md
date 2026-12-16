@@ -2,7 +2,7 @@
 This is "Tanks" - demo game made by AlternativaPlatform in 2008 as demonstration of their technologies.
 This project is about compiling the client and reimplementing the server on C#.
 
-Folders `client/libraries` and `client/models` contain leaked code from AlternativaPlaform. The rights to this code belong to the respective owners. Author of the code is often specified at the top of the file.
+Folders `client/libraries`, `client/models` and `client/AlternativaLoader` contain leaked code from AlternativaPlaform. The rights to this code belong to the respective owners. Author of the code is often specified at the top of the file.
 
 Everything else, including the server, is licensed under [LICENSE](LICENSE).
 
